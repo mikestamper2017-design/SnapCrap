@@ -118,13 +118,14 @@
     .reward-box {
       text-align: left;
       background: #0F172A;
-      padding: 14px;
+      padding: 16px;
       border-radius: 12px;
       border-left: 4px solid var(--yellow);
       margin-top: 12px;
       font-size: 0.9rem;
+      line-height: 1.4;
     }
-    .reward-title { color: var(--yellow); font-weight: bold; font-size: 1rem; margin-bottom: 6px; }
+    .reward-title { color: var(--yellow); font-weight: bold; font-size: 1.1rem; margin-bottom: 8px; }
     .input-field {
       width: 90%;
       padding: 12px;
@@ -278,17 +279,113 @@
   let username = localStorage.getItem('sc_username') || '';
   let selectedType = 4;
 
+  // 100 UNIQUE SEQUENTIAL REWARDS & HEALTH INSIGHTS
   const rewards = [
-    { session: 1, title: "Freshman Plunger 💩", comment: "Congrats on doing the absolute bare minimum!", tip: "💧 Hydration Check: Drink a glass of water right now.", trivia: "The average human poops ~282 lbs per year." },
-    { session: 2, title: "Double Trouble ✌️", comment: "2 in a row! Cleaner than a college bathroom.", tip: "🍌 Fiber Fact: Apples and oats keep digestion running smooth.", trivia: "Sloths only poop once a week and lose 1/3 of their body weight doing it." },
-    { session: 5, title: "5-Day CrapStreak 🔥", comment: "5-day streak unlocked! No giant surprises left behind.", tip: "💩 Bristol Type 4 is the gold standard: smooth like a sausage.", trivia: "Wombats poop in distinct CUBES so droppings don't roll off rocks." },
-    { session: 10, title: "Turd Ninja 🥷", comment: "10 Flushes! Zero evidence left behind.", tip: "🥗 Soluble fiber acts like a soft sponge in your gut.", trivia: "Sir John Harington invented the first flush toilet in 1596 for Queen Elizabeth I." },
-    { session: 50, title: "Dump Master Flex 👑", comment: "50 FLUSHES! Legendary status achieved.", tip: "🧠 90% of serotonin is produced in your gut. Happy gut = good mood!", trivia: "Astronauts on Apollo missions taped plastic bags to themselves in space." }
+    { session: 1, title: "Freshman Plunger 💩", comment: "Congrats on doing the absolute bare minimum!", tip: "💧 Drink a glass of water right now to hydrate your digestive tract.", trivia: "The average human produces ~282 lbs of stool per year." },
+    { session: 2, title: "Double Trouble ✌️", comment: "2 in a row! Cleaner than a college dorm bathroom.", tip: "🍌 Oats, apples, and seeds supply essential soluble fiber.", trivia: "Sloths poop only once a week and lose up to 1/3 of their weight doing it." },
+    { session: 3, title: "Hat Trick Flush 🎩", comment: "Three consecutive clean bowls. Pure craftsmanship.", tip: "☕ Morning coffee stimulates bowel contractions through the gastrocolic reflex.", trivia: "Ancient Romans used a shared sponge on a stick called a xylospongium." },
+    { session: 4, title: "Porcelain Scout 🏕️", comment: "Four clean flushes. You are officially trustworthy.", tip: "🚶 A brief 10-minute walk after meals speeds up food transit.", trivia: "King George II died on the toilet from an aortic aneurysm in 1760." },
+    { session: 5, title: "5-Day CrapStreak 🔥", comment: "5-day streak unlocked! No surprises left behind.", tip: "💩 Bristol Type 4 is ideal: smooth, soft, and sausage-shaped.", trivia: "Wombat droppings are distinctly cube-shaped so they don't roll off rocks." },
+    { session: 6, title: "Bowl Scrub Cadet 🧹", comment: "Clean toilet, clear conscience.", tip: "🥗 Soluble fiber absorbs water and forms a soft gel for smooth passage.", trivia: "The world's largest fossilized human stool is 7 inches long from Viking York." },
+    { session: 7, title: "Weeklong Warrior 🛡️", comment: "A full week of verified bathroom etiquette!", tip: "🧘 Stress alters gut motility—deep breathing aids smooth digestion.", trivia: "Sir John Harington invented the flush toilet for Queen Elizabeth I in 1596." },
+    { session: 8, title: "Squeaky Clean 🧼", comment: "8 straight days. The household thanks you.", tip: "🥑 Healthy fats like avocados and olive oil lubricate digestion.", trivia: "Dung beetles can roll manure balls up to 50 times their body weight." },
+    { session: 9, title: "Flush Virtuoso 🎻", comment: "Almost double digits of flawless toilet duty.", tip: "🫐 Blueberries and dark berries pack antioxidants that protect gut lining.", trivia: "Over 90% of your body's serotonin is generated in the gut." },
+    { session: 10, title: "Turd Ninja 🥷", comment: "10 Flushes! Zero evidence left behind.", tip: "🦠 Fermented foods like yogurt and kimchi supply live beneficial bacteria.", trivia: "Apollo astronauts taped plastic bag apparatuses directly to themselves in zero-g." },
+    { session: 11, title: "Hydration Hero 🚰", comment: "11 straight days of responsible plumbing.", tip: "💧 Dehydration causes the colon to pull excess water, hardening stool.", trivia: "The term 'crapper' owes fame to Thomas Crapper, who refined toilet valves." },
+    { session: 12, title: "Dozen Drainer 🍩", comment: "A full dozen flushes verified!", tip: "🥦 Broccoli and sprouts contain sulforaphane, protecting the stomach lining.", trivia: "Dolphins and whales poop in massive colorful plumes in the ocean." },
+    { session: 13, title: "Lucky Thirteen 🍀", comment: "13 clean visits. Superstition has nothing on you.", tip: "🥜 Almonds and chia seeds provide insoluble fiber to build healthy volume.", trivia: "Penguins shoot their guano with up to 40 cm of projectile distance." },
+    { session: 14, title: "Fortnight Flusher 🏰", comment: "Two weeks straight! Legendary household etiquette.", tip: "😴 Poor sleep disrupts gut bacteria balance and alters appetite hormones.", trivia: "The Lloyd Bank coprolite was sold at auction for over $10,000." },
+    { session: 15, title: "Pipe Protector 🛡️", comment: "15 flushes without clogging. Truly gifted.", tip: "🍌 Greenish bananas contain resistant starch that feeds good gut microbes.", trivia: "An average toilet flush uses between 1.2 to 3.5 gallons of water." },
+    { session: 16, title: "Sweet Sixteen 🎂", comment: "16 consecutive days of pristine porcelain.", tip: "🌾 Whole grains like quinoa keep bowel transit times consistent.", trivia: "Panda bear stool is 99% undigested bamboo shoots." },
+    { session: 17, title: "Clean Sweep 🧹", comment: "17 days! Your roommates/family are weeping with joy.", tip: "🍵 Peppermint tea relaxes intestinal muscles to ease bloating.", trivia: "Sea cucumbers shoot out their internal organs when threatened." },
+    { session: 18, title: "Vessel Guardian 🏺", comment: "18 days of zero residue.", tip: "🏃 Regular cardio stimulates rhythmic intestinal muscle contractions.", trivia: "Over 1,000 different species of bacteria reside in the human gut." },
+    { session: 19, title: "Prime Time Plunger 📺", comment: "19 days running! Peak performance.", tip: "🧄 Garlic and onions act as natural prebiotics to feed good gut bacteria.", trivia: "The Japanese Kohler Numi toilet costs upwards of $10,000." },
+    { session: 20, title: "Porcelain Prince 👑", comment: "20 clean passes. Regal level discipline.", tip: "🧘 Squatting or using a footstool aligns the rectum for effortless passing.", trivia: "Thomas Jefferson designed a early indoor privy at Monticello." },
+    { session: 21, title: "Three-Week Titan 🏋️", comment: "21 straight days! A habit is officially formed.", tip: "🥝 Eating two kiwis daily has been clinically proven to improve regularity.", trivia: "Koala joey babies eat a special pap stool from their mom to gain bacteria." },
+    { session: 22, title: "Double Deuce Maestro ✌️✌️", comment: "22 days of verified hygiene.", tip: "🥛 Kefir delivers 3x more probiotic strains than standard yogurt.", trivia: "Submarines have hyper-pressurized toilet waste tanks to eject waste underwater." },
+    { session: 23, title: "Sanitary Sensei 🥋", comment: "23 days. Master level bowl maintenance.", tip: "🛑 Chewing food thoroughly lowers the strain on stomach digestive acid.", trivia: "Guano (bird & bat poop) was once a major geopolitical commodity for gunpowder." },
+    { session: 24, title: "Twenty-Four Karat Flush 💎", comment: "24 solid days! Pure gold.", tip: "🍇 Dark grapes and plums contain sorbitol, a natural bowel softener.", trivia: "A elephant generates up to 220 lbs of manure in a single day." },
+    { session: 25, title: "Quarter Centurion 🎖️", comment: "25 FLUSHES! Silver jubilee of clean toilets.", tip: "🥕 Carrots and root veggies provide pectin fiber to soothe the intestines.", trivia: "Ancient Egyptian papyrus texts contain remedies for sluggish bowel movement." },
+    { session: 26, title: "Alphabet Flusher 🔤", comment: "26 days—A to Z of bathroom excellence.", tip: "🍵 Ginger tea stimulates stomach emptying and reduces digestive lag.", trivia: "Fossilized animal poop is scientifically referred to as coprolite." },
+    { session: 27, title: "Pristine Paladin 🛡️", comment: "27 days of flawless execution.", tip: "🥑 Avocados are loaded with both magnesium and soluble fiber.", trivia: "Sloths poop at the base of the same tree to fertilize their home." },
+    { session: 28, title: "Lunar Cycle Flusher 🌕", comment: "28 days! A full moon cycle of spotless porcelain.", tip: "💧 Drinking warm water in the morning gently wakes up the digestive system.", trivia: "The Space Shuttle had a special vacuum toilet with foot restraints." },
+    { session: 29, title: "Leap Year Plunger 🦘", comment: "29 days running. Absolutely unstoppable.", tip: "🌽 Corn kernels pass unabsorbed because their outer cell wall is cellulose.", trivia: "Cat poop contains parasites that can alter rodent behavior." },
+    { session: 30, title: "Monthly Maestro 🎼", comment: "30 days of seamless execution!", tip: "🦠 Microbe diversity increases when you eat 30 different plant types weekly.", trivia: "A single gram of human stool can contain 100 billion bacteria." },
+    { session: 31, title: "Full Calendar Champion 📅", comment: "31 straight days! A entire month conquered.", tip: "🍏 Unpeeled apples contain pectin, which regulates stool consistency.", trivia: "Civet cats eat coffee cherries, producing the ultra-expensive Kopi Luwak coffee." },
+    { session: 32, title: "Bitwise Bouncer 💻", comment: "32 days! Byte-sized efficiency in the bathroom.", tip: "🥜 Walnuts supply omega-3 fats that reduce intestinal inflammation.", trivia: "Commercial airplanes store toilet waste in vacuum tanks emptied on the ground." },
+    { session: 33, title: "Double Treble 🎯", comment: "33 clean visits. Perfect score.", tip: "🥦 Sulforaphane in cruciferous veggies enhances stomach lining defense.", trivia: "In 19th-century London, 'mudlarks' searched the Thames riverbank for trade items." },
+    { session: 34, title: "Valiant Vaporizer 💨", comment: "34 flushes verified without a trace.", tip: "🚶 Regular walking stimulates peristalsis—the wave motion of the colon.", trivia: "Hippos use their tail like a propeller to spread droppings to mark territory." },
+    { session: 35, title: "Five-Week Monarch 👑", comment: "35 days of royal bathroom treatment.", tip: "🚰 Drink extra fluids when boosting daily dietary fiber intake.", trivia: "The word 'lavatory' originates from the Latin 'lavare', meaning 'to wash'." },
+    { session: 36, title: "Square Root Virtuoso 📐", comment: "36 days of square-jawed discipline.", tip: "🫐 Anthocyanins in berries help maintain a balanced gut mucosal barrier.", trivia: "The International Space Station recycles 93% of all onboard liquid water." },
+    { session: 37, title: "Prime Plunger 🔢", comment: "37 flushes. Prime number performance.", tip: "🧘 Deep belly breathing activates the parasympathetic 'rest & digest' state.", trivia: "Rabbit droppings consist of two types: cecotropes are re-eaten for nutrients." },
+    { session: 38, title: "Clean Connoisseur 🍷", comment: "38 days of refined plumbing habits.", tip: "🌻 Sunflower seeds offer high magnesium to relax intestinal muscles.", trivia: "The Guggenheim Museum once exhibited a 18k solid gold working toilet." },
+    { session: 39, title: "Threshold Guardian ⛩️", comment: "39 flushes verified. Near the big 40!", tip: "🍵 Chamomile tea helps soothe intestinal cramping and gas buildup.", trivia: "Manatee digestive gas helps control their buoyancy while swimming." },
+    { session: 40, title: "Fortress Flusher 🏰", comment: "40 DAYS! An absolute fortress of cleanliness.", tip: "🥗 Raw greens contain insoluble fiber that cleans intestinal walls.", trivia: "In 2014, scientists printed 3D models of prehistoric coprolites." },
+    { session: 41, title: "Unbroken Chain ⛓️", comment: "41 consecutive days. Not a single slip.", tip: "🍌 Unripe bananas help form firmer stools if experiencing looseness.", trivia: "Beavers use castor sacs near their tail to mark territory with a vanilla scent." },
+    { session: 42, title: "Answer to Life & Flushes 🌌", comment: "42 days! The ultimate answer to bathroom etiquette.", tip: "🌾 Oats contain beta-glucan, a prebiotic fiber feeding helpful microbes.", trivia: "Sperm whale poop contains ambergris, used in high-end perfume making." },
+    { session: 43, title: "Unstoppable Force 🌊", comment: "43 days. Clean bowls in your wake.", tip: "💧 Sipping water steadily all day works better than chugging all at once.", trivia: "In medieval castles, toilets dropped waste straight down the outer walls." },
+    { session: 44, title: "Double Chair Champion 🪑", comment: "44 flushes verified. Sitting proud.", tip: "🍐 Pears have high sorbitol content, assisting natural regularity.", trivia: "The world's highest public toilet is located at 15,400 feet in Tajikistan." },
+    { session: 45, title: "Forty-Five & Fine ✨", comment: "45 days of sheer perfection.", tip: "🧄 Raw garlic packs allicin, an antimicrobial compound balancing gut flora.", trivia: "Blue whale poops can exceed several hundred liters of orange liquid per go." },
+    { session: 46, title: "Chrome Commander 🛡️", comment: "46 days. Polished chrome, spotless bowl.", tip: "🧘 Squatting positions reduce rectum angling, preventing straining.", trivia: "An average person spends about 3 years of their entire life on the toilet." },
+    { session: 47, title: "Prime Defender 🤺", comment: "47 flushes. Defending the house from stains.", tip: "🥝 Eating kiwis with the skin on doubles the total fiber intake.", trivia: "The famous Bidet was invented in France in the 1600s for nobility." },
+    { session: 48, title: "Two-Day Short of 50 ⏳", comment: "48 days! The golden milestone is right there.", tip: "🥣 Chia seed pudding forms a mucilaginous gel that eases digestion.", trivia: "Certain caterpillar species can launch droppings 30 times their body length." },
+    { session: 49, title: "Seven Squared 📐", comment: "49 days! 7 weeks of pure perfection.", tip: "🥬 Spinach is packed with magnesium, encouraging smooth bowel contractions.", trivia: "During World War II, German tank crews thought camel poop brought good luck." },
+    { session: 50, title: "Dump Master Flex 💪", comment: "50 FLUSHES! Legendary status achieved.", tip: "🧠 90% of serotonin lives in your gut. Happy gut = happy mind!", trivia: "Astronauts on Apollo missions taped plastic bags directly to themselves in zero-g." },
+    { session: 51, title: "Beyond Gold 🌟", comment: "51 days! Crossing into uncharted territory.", tip: "🫐 Dark berries slow oxidative stress inside gut lining cells.", trivia: "Snails can sleep for up to three years without pooping or eating." },
+    { session: 52, title: "Deck of Cards 🃏", comment: "52 days! A full deck of clean flushes.", tip: "🍊 Citrus fruits contain naringenin, a flavonoid that aids sluggish guts.", trivia: "The word 'toilet' originally referred to the process of dressing and grooming." },
+    { session: 53, title: "Prime Titan 🔱", comment: "53 days running. Pure power.", tip: "🍵 Peppermint oil capsules reduce abdominal muscle spasms.", trivia: "Sea otters wrap themselves in kelp to sleep so they don't drift while pooping." },
+    { session: 54, title: "Pristine General 🎖️", comment: "54 clean bowls under your command.", tip: "🌾 Whole grain rye supports bowel regularity better than wheat.", trivia: "Bird poop is white because birds excrete nitrogen as uric acid, not liquid urine." },
+    { session: 55, title: "Double Nickel 🪙", comment: "55 flushes! Shining bright like two new nickels.", tip: "💧 Hydration keeps gut mucus membranes thick and protective.", trivia: "The First World Toilet Summit was hosted in Singapore in the year 2001." },
+    { session: 56, title: "Eight Weeks Pure 🗓️", comment: "56 days! 8 weeks of uninterrupted hygiene.", tip: "🥦 Cooked veggies are easier to break down than raw veggies when bloated.", trivia: "Termites build intricate mound structures bound together with their own feces." },
+    { session: 57, title: "Flawless Vanguard ⚔️", comment: "57 days. Leading the charge for clean bathrooms.", tip: "🥑 Healthy fat intake triggers cholecystokinin release, aiding gallbladder digestion.", trivia: "In Victorian London, nightsoil men collected human waste to sell to farmers." },
+    { session: 58, title: "Pristine Sovereign 👑", comment: "58 flushes verified. Long live the flush!", tip: "🍎 Pectin in cooked apples feeds bifidobacteria in your lower colon.", trivia: "The average flush generates invisible aerosols—closing the lid keeps room clean!" },
+    { session: 59, title: "Sixty Horizon 🌅", comment: "59 days. Just one away from 60!", tip: "🧘 Gentle abdominal massage clockwise follows the direction of the colon.", trivia: "Moose poop is dried and crafted into novelty jewelry in North America." },
+    { session: 60, title: "Diamond Drainer 💎", comment: "60 DAYS! Sixty days of unmatched discipline.", tip: "🦠 Sauerkraut supplies lactic acid bacteria that fortify stomach barrier health.", trivia: "The largest toilet building in the world is shaped like a giant toilet in South Korea." },
+    { session: 61, title: "Prime Diamond 💎", comment: "61 days! Unbroken consistency.", tip: "🥕 Cooked carrots are soft on the digestive tract during stomach upset.", trivia: "Fossilized dinosaur droppings have revealed prehistoric plant species." },
+    { session: 62, title: "Porcelain Overlord 🛕", comment: "62 clean visits. Ruling with an iron plunger.", tip: "🫐 Blueberries help prevent harmful bacterial adherence in the gut.", trivia: "Some species of tortoises dig burrows and use designated bathroom corners." },
+    { session: 63, title: "Seven Weeks Plus 🗓️", comment: "63 days! Two full months of clean living.", tip: "🌾 Flaxseeds contain soluble and insoluble fiber for ideal bulk.", trivia: "An adult elephant poops up to 15 times a single day." },
+    { session: 64, title: "Checkerboard Champion 🏁", comment: "64 days! 64 squares of pure victory.", tip: "🥛 L. acidophilus probiotics improve lactose breakdown in dairy.", trivia: "NASA spent over $23 million developing a space toilet for the ISS." },
+    { session: 65, title: "Pristine Veteran 🎗️", comment: "65 flushes logged. A true veteran.", tip: "🍵 Green tea polyphenols feed beneficial Akkermansia muciniphila bacteria.", trivia: "Sloths climb down trees specifically to poop, risking predator attacks." },
+    { session: 66, title: "Route 66 Flusher 🛣️", comment: "66 days! Cruising smooth on the highway of health.", tip: "🏃 A quick morning jog stimulates the colon and triggers bowel clearance.", trivia: "Homing pigeons poop white spots that were historically gathered for saltpeter." },
+    { session: 67, title: "Prime Sentinel 💂", comment: "67 days. Standing guard over porcelain.", tip: "🥑 Monounsaturated fats stimulate bile production to digest nutrients.", trivia: "Llama herds create communal dung piles to keep their grazing pastures clean." },
+    { session: 68, title: "Near Seventy 🚀", comment: "68 flushes. Pushing new limits every day.", tip: "🍌 Bananas contain potassium, balancing fluid retention during digestion.", trivia: "In ancient China, paper toilet sheets were produced as early as 875 AD." },
+    { session: 69, title: "Nice Flush 😏", comment: "69 days! Nice work maintaining the bowl.", tip: "💧 Cold water stimulates gastro-colic response faster in the morning.", trivia: "The average human spends ~20 minutes per day handling bathroom visits." },
+    { session: 70, title: "Platinum Plunger 💿", comment: "70 DAYS! Platinum certification earned.", tip: "🦠 Kimchi provides active lactic acid cultures for gut lining health.", trivia: "Dung beetles use the Milky Way galaxy for navigation while rolling poop." },
+    { session: 71, title: "Prime Platinum 💿", comment: "71 days of flawless bathroom duty.", tip: "🧘 Deep diaphragm breathing reduces intestinal tension and cramping.", trivia: "The word 'poop' was first recorded in English in the 15th century." },
+    { session: 72, title: "Six Dozen Clean 🍩", comment: "72 days! Exactly 6 dozen verified flushes.", tip: "🌾 Psyllium husk adds smooth bulk to soften or firm up stool consistency.", trivia: "Koalas are born without gut bacteria—they get it from their mothers." },
+    { session: 73, title: "Prime Titan 🔱", comment: "73 flushes verified. Legend of the household.", tip: "🍓 Strawberries provide fiber and ellagic acid to protect stomach lining.", trivia: "Ancient Romans used urine and stool products in early tanning processes." },
+    { session: 74, title: "Squeaky Sovereign 👑", comment: "74 days. Cleanliness fit for royalty.", tip: "🍵 Fennel seed tea eases gas buildup and relaxes intestinal muscles.", trivia: "Fossilized sloth poop has preserved ancient botanical DNA for thousands of years." },
+    { session: 75, title: "Three-Quarter Centurion 🎖️", comment: "75 FLUSHES! Three-quarters to a century!", tip: "🥗 Mixing raw and cooked vegetables balances raw fiber and digestive ease.", trivia: "The World Toilet Organization was founded on November 19, 2001." },
+    { session: 76, title: "Pristine Guardian 🛡️", comment: "76 clean passes. Standing guard against stains.", tip: "🥛 Miso paste supplies beneficial microbes and savory fermented peptide enzymes.", trivia: "The average toilet lid can withstand over 300 lbs of weight." },
+    { session: 77, title: "Lucky Sevens 🎰", comment: "77 days! Jackpot of clean porcelain.", tip: "🫐 Blackberries supply anthocyanins that nourish gut lining cells.", trivia: "Bat guano was used to make gunpowder during the American Civil War." },
+    { session: 78, title: "Pristine Monarch 👑", comment: "78 days of spotless bathroom behavior.", tip: "🚶 Walking 1,000 steps after dinner aids gastric emptying.", trivia: "Sea urchins use their teeth to scrape algae and excrete sand particles." },
+    { session: 79, title: "Prime Emperor 🦅", comment: "79 days running. Ruling the bathroom leaderboard.", tip: "🧄 Leeks contain inulin fiber, a primary food for good gut bacteria.", trivia: "Some caterpillar species launch their droppings to distract predators." },
+    { session: 80, title: "Four-Score Flusher 📜", comment: "80 DAYS! Abraham Lincoln would be proud.", tip: "💧 Proper hydration ensures stool moves effortlessly without straining.", trivia: "The first self-cleaning bidet toilet was introduced in Japan in 1980." },
+    { session: 81, title: "Square Nine 📐", comment: "81 days! 9x9 of pure perfection.", tip: "🥑 Avocados supply potassium and soluble fiber for intestinal flow.", trivia: "Manatees produce high volumes of methane gas to adjust underwater depth." },
+    { session: 82, title: "Pristine Legend 🌟", comment: "82 days of verified, evidence-free living.", tip: "🌾 Buckwheat is a non-grain seed high in prebiotic fiber compounds.", trivia: "In space, liquid waste is vacuumed and distilled back into pure water." },
+    { session: 83, title: "Prime Titan ⚡", comment: "83 flushes logged without fail.", tip: "🍵 Ginger-lemon tea post-meal helps reduce sluggish fullness feelings.", trivia: "Earthworms eat soil, producing nutrient-rich worm castings for plants." },
+    { session: 84, title: "Twelve Weeks Pure 🗓️", comment: "84 days! 12 solid weeks of hygiene.", tip: "🥦 Steaming broccoli retains its fiber while making it easier to digest.", trivia: "The world record for longest recorded poop fossil is over 20 centimeters." },
+    { session: 85, title: "Porcelain Emperor 🛕", comment: "85 days. The bathroom is your empire.", tip: "🥝 Kiwis contain actinidin, an enzyme that breaks down protein rapidly.", trivia: "The toilet handle harbors fewer bacteria than standard kitchen sponges." },
+    { session: 86, title: "Clean Perfectionist 🎯", comment: "86 days. Zero mistakes made.", tip: "🚰 Sipping water throughout the day keeps colon hydration steady.", trivia: "The average flush generates sound levels around 65 to 75 decibels." },
+    { session: 87, title: "Pristine Overlord 👑", comment: "87 days of unmatched bowl maintenance.", tip: "🌾 Chia seeds absorb 10x their weight in water to create soft bulk.", trivia: "A blue whale poops up to 200 liters of waste in a single expulsion." },
+    { session: 88, title: "Double Infinity ♾️", comment: "88 days! Infinite cleanliness unlocked.", tip: "🫐 Blueberry polyphenols reduce inflammatory markers in gut tissue.", trivia: "Sperm whales poop red plumes because they consume giant squids." },
+    { session: 89, title: "Prime Sentinel 💂", comment: "89 days running. Almost at 90!", tip: "🧘 Diaphragmatic breathing relaxes the pelvic floor muscles.", trivia: "Ancient Romans paid taxes on urine collected from public urinals." },
+    { session: 90, title: "Nonagenarian Flusher 👴", comment: "90 DAYS! Three solid months of clean toilets.", tip: "🦠 Kefir consumption improves overall lactose tolerance over time.", trivia: "A single dung beetle can bury 250 times its own weight in manure daily." },
+    { session: 91, title: "Thirteen Weeks Clean 🗓️", comment: "91 days! 13 full weeks of discipline.", tip: "🌾 Rolled oats supply beta-glucan fiber, feeding protective gut species.", trivia: "Space station toilets use suction fans because liquid floats in microgravity." },
+    { session: 92, title: "Pristine Immortal 🦅", comment: "92 flushes logged! Unstoppable habit.", tip: "🧄 Onions contain fructans that nourish intestinal bifidobacteria.", trivia: "Penguins launch their droppings backward to avoid soiling their nest." },
+    { session: 93, title: "Prime Monarch 👑", comment: "93 days of verified flush etiquette.", tip: "🥑 Healthy avocado fats assist fat-soluble vitamin A, D, E, K absorption.", trivia: "The word 'crapper' became popular in WWI when US soldiers saw Crapper-brand toilets in the UK." },
+    { session: 94, title: "Clean Vanguard 🛡️", comment: "94 days. Not a single bowl left dirty.", tip: "🍵 Peppermint tea relaxes digestive tract smooth muscles after meals.", trivia: "Wombat cube-shaped poop prevents droppings from rolling off territory rocks." },
+    { session: 95, title: "Five Away from 100 🎯", comment: "95 DAYS! The final countdown begins!", tip: "🚶 A brisk post-dinner walk accelerates food movement through the stomach.", trivia: "Sir John Harington named his flush toilet invention 'The Ajax' in 1596." },
+    { session: 96, title: "Four Away from 100 ⏳", comment: "96 flushes verified. Hall of fame bound.", tip: "💧 Drinking enough water keeps the colon from pulling water from stool.", trivia: "Modern low-flow toilets use only 1.28 gallons per flush." },
+    { session: 97, title: "Prime Centurion 🗡️", comment: "97 days! 3 flushes away from immortality.", tip: "🥝 Kiwis eaten skin-on boost total fiber content by over 50%.", trivia: "The Guggenheim's 18k gold toilet was named 'America' by artist Maurizio Cattelan." },
+    { session: 98, title: "Two Away from 100 🥈", comment: "98 days! Almost at 100 consecutive days!", tip: "🌾 Psyllium husk helps normalize both loose and overly firm stools.", trivia: "Dolphins poop in bright yellow plumes high in ocean nutrient value." },
+    { session: 99, title: "One Away from 100 🥇", comment: "99 FLUSHES! Tomorrow you become a legend!", tip: "🧠 Maintaining gut diversity supports overall mental clarity and mood.", trivia: "Fossilized animal poop (coprolites) helps scientists reconstruct ancient food chains." },
+    { session: 100, title: "Centurion Titan 🏆💩", comment: "100 FLUSHES! Absolute Hall of Fame performance!", tip: "🌟 You are now a master of gut health and bathroom etiquette!", trivia: "In 2019, a fossilized dinosaur coprolite sold at auction for over $10,000." }
   ];
 
   function getTitle(streak) {
-    const match = [...rewards].reverse().find(r => streak >= r.session);
-    return match ? match.title : "Turd Ninja 🥷";
+    const match = rewards.find(r => r.session === streak);
+    return match ? match.title : "Centurion Titan 🏆💩";
   }
 
   function initUser() {
@@ -376,7 +473,7 @@
       title: `Session #${sessionCount} Flushed! 🚽`,
       comment: "Solid execution! Keeping the bathroom pristine like a pro.",
       tip: selectedType === 1 ? "💧 Drink 2 extra glasses of water today!" : "🌟 Great gut health status today!",
-      trivia: "Did you know? Modern toilets save thousands of gallons of water per year."
+      trivia: "Did you know? Modern low-flow toilets save thousands of gallons of water per year."
     };
 
     document.getElementById('rewardContent').innerHTML = `
