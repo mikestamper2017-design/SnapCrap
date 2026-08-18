@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SnapCrap 💩📸</title>
+
+  <!-- PWA & Mobile App Support -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SnapCrap">
+  <link rel="apple-touch-icon" href="icon.png">
+
   <style>
     :root {
       --yellow: #FFFC00;
@@ -117,6 +125,35 @@
       font-size: 0.9rem;
     }
     .reward-title { color: var(--yellow); font-weight: bold; font-size: 1rem; margin-bottom: 6px; }
+    .input-field {
+      width: 90%;
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0F172A;
+      color: white;
+      font-size: 1rem;
+      text-align: center;
+    }
+    .leaderboard-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0 0;
+      text-align: left;
+    }
+    .leaderboard-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #0F172A;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .leaderboard-item:nth-child(1) {
+      border: 1px solid var(--yellow);
+    }
   </style>
 </head>
 <body>
@@ -129,8 +166,24 @@
     <div class="streak-badge" id="streakDisplay">🔥 0 Day CrapStreak</div>
   </div>
 
+  <!-- USER NAME SETUP (If first time) -->
+  <div class="card" id="nameCard">
+    <h2>Welcome to the Household Battle! 🏆</h2>
+    <p style="font-size: 0.85rem; color: #94A3B8;">Enter your name so your family knows whose streak is on top:</p>
+    <input type="text" id="usernameInput" class="input-field" placeholder="Your Name (e.g., Dad, Alex)">
+    <button class="btn" onclick="saveUsername()">Join Household</button>
+  </div>
+
+  <!-- HOUSEHOLD LEADERBOARD -->
+  <div class="card hidden" id="leaderboardCard">
+    <h3 style="margin: 0; color: var(--yellow);">🏆 Household CrapStreak Board</h3>
+    <ul class="leaderboard-list" id="leaderboardList">
+      <li style="color: #94A3B8; text-align: center;">Loading family scores...</li>
+    </ul>
+  </div>
+
   <!-- STEP 1: BEFORE PHOTO -->
-  <div class="card" id="step1">
+  <div class="card hidden" id="step1">
     <h2>Step 1: Pre-Flush Snap 📸</h2>
     <p style="font-size: 0.85rem; color: #94A3B8;">Take a snap before business. Auto-censored with privacy stickers!</p>
     
@@ -169,24 +222,98 @@
   </div>
 </div>
 
+<!-- FIREBASE INTEGRATION -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDEA5uf-SWBI-V35i5zmsp7uVGONucUYeA",
+    authDomain: "snapcrap-92d51.firebaseapp.com",
+    projectId: "snapcrap-92d51",
+    storageBucket: "snapcrap-92d51.firebasestorage.app",
+    messagingSenderId: "76910501727",
+    appId: "1:76910501727:web:19d4cf1469dc166444a0ea",
+    measurementId: "G-Q3HXMT6EM3"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // Global Sync Functions
+  window.syncToFirebase = function(username, streak, title) {
+    if (!username) return;
+    const userRef = ref(db, 'leaderboard/' + username.replace(/[.#$/[\]]/g, "_"));
+    set(userRef, {
+      name: username,
+      streak: streak,
+      title: title,
+      lastUpdated: new Date().toISOString()
+    });
+  };
+
+  // Real-time Leaderboard Listener
+  const leaderboardRef = ref(db, 'leaderboard');
+  onValue(leaderboardRef, (snapshot) => {
+    const data = snapshot.val();
+    const listEl = document.getElementById('leaderboardList');
+    if (!data) {
+      listEl.innerHTML = '<li style="color: #94A3B8; text-align: center;">No flushes recorded yet!</li>';
+      return;
+    }
+
+    const players = Object.values(data).sort((a, b) => b.streak - a.streak);
+    listEl.innerHTML = players.map((p, index) => `
+      <li class="leaderboard-item">
+        <span>${index === 0 ? '👑 ' : ''}${p.name} <small style="color:#94A3B8">(${p.title || 'Flusher'})</small></span>
+        <span style="color: var(--yellow);">🔥 ${p.streak}</span>
+      </li>
+    `).join('');
+  });
+</script>
+
 <script>
   let sessionCount = parseInt(localStorage.getItem('sc_count') || '0');
   let currentStreak = parseInt(localStorage.getItem('sc_streak') || '0');
+  let username = localStorage.getItem('sc_username') || '';
   let selectedType = 4;
 
   const rewards = [
-    { session: 1, title: "Freshman Plunger 💩", comment: "Congrats on doing the absolute bare minimum! Your family thanks you.", tip: "💧 Hydration Check: Drink a glass of water right now.", trivia: "The average human poops ~282 lbs per year." },
-    { session: 2, title: "Double Trouble ✌️", comment: "2 in a row! You are officially cleaner than a college frat bathroom.", tip: "🍌 Fiber Fact: Apples and oats keep your digestion running smoothly.", trivia: "Sloths only poop once a week and lose 1/3 of their body weight doing it." },
-    { session: 5, title: "5-Day CrapStreak 🔥", comment: "5-day streak unlocked! No giant surprises left behind in almost a week.", tip: "💩 Bristol Type 4 is the gold standard: smooth like a sausage.", trivia: "Wombats poop in distinct CUBES so droppings don't roll off rocks." },
+    { session: 1, title: "Freshman Plunger 💩", comment: "Congrats on doing the absolute bare minimum!", tip: "💧 Hydration Check: Drink a glass of water right now.", trivia: "The average human poops ~282 lbs per year." },
+    { session: 2, title: "Double Trouble ✌️", comment: "2 in a row! Cleaner than a college bathroom.", tip: "🍌 Fiber Fact: Apples and oats keep digestion running smooth.", trivia: "Sloths only poop once a week and lose 1/3 of their body weight doing it." },
+    { session: 5, title: "5-Day CrapStreak 🔥", comment: "5-day streak unlocked! No giant surprises left behind.", tip: "💩 Bristol Type 4 is the gold standard: smooth like a sausage.", trivia: "Wombats poop in distinct CUBES so droppings don't roll off rocks." },
     { session: 10, title: "Turd Ninja 🥷", comment: "10 Flushes! Zero evidence left behind.", tip: "🥗 Soluble fiber acts like a soft sponge in your gut.", trivia: "Sir John Harington invented the first flush toilet in 1596 for Queen Elizabeth I." },
-    { session: 50, title: "Dump Master Flex 👑", comment: "50 FLUSHES! You have achieved legendary status.", tip: "🧠 90% of serotonin is produced in your gut. Happy gut = good mood!", trivia: "Astronauts on Apollo missions taped plastic bags to themselves in space." },
-    { session: 100, title: "Giga-Flusher Supreme 🏆", comment: "100 UNBROKEN FLUSHES! You are officially an untouchable legend.", tip: "🌟 Peak biological performance achieved!", trivia: "The ISS toilet cost $23M and recycles urine into drinking water." }
+    { session: 50, title: "Dump Master Flex 👑", comment: "50 FLUSHES! Legendary status achieved.", tip: "🧠 90% of serotonin is produced in your gut. Happy gut = good mood!", trivia: "Astronauts on Apollo missions taped plastic bags to themselves in space." }
   ];
+
+  function getTitle(streak) {
+    const match = [...rewards].reverse().find(r => streak >= r.session);
+    return match ? match.title : "Turd Ninja 🥷";
+  }
+
+  function initUser() {
+    if (username) {
+      document.getElementById('nameCard').classList.add('hidden');
+      document.getElementById('leaderboardCard').classList.remove('hidden');
+      document.getElementById('step1').classList.remove('hidden');
+      updateUI();
+    }
+  }
+
+  function saveUsername() {
+    const input = document.getElementById('usernameInput').value.trim();
+    if (!input) return alert("Please enter your name!");
+    username = input;
+    localStorage.setItem('sc_username', username);
+    initUser();
+    if (window.syncToFirebase) {
+      window.syncToFirebase(username, currentStreak, getTitle(currentStreak));
+    }
+  }
 
   function updateUI() {
     document.getElementById('streakDisplay').innerText = `🔥 ${currentStreak} Day CrapStreak`;
   }
-  updateUI();
 
   document.getElementById('beforeCam').addEventListener('change', (e) => {
     const file = e.target.files[0];
@@ -200,7 +327,7 @@
       canvas.height = img.height;
       ctx.drawImage(img, 0, 0);
 
-      // Privacy Sticker Overlay (CENSORED bar + Poop Emoji)
+      // Privacy Sticker Overlay
       ctx.fillStyle = "#000000";
       ctx.fillRect(canvas.width * 0.15, canvas.height * 0.35, canvas.width * 0.7, canvas.height * 0.3);
       ctx.font = `${canvas.width * 0.08}px sans-serif`;
@@ -240,6 +367,11 @@
     localStorage.setItem('sc_streak', currentStreak);
     updateUI();
 
+    const currentTitle = getTitle(currentStreak);
+    if (window.syncToFirebase) {
+      window.syncToFirebase(username, currentStreak, currentTitle);
+    }
+
     const rewardData = rewards.find(r => r.session === sessionCount) || {
       title: `Session #${sessionCount} Flushed! 🚽`,
       comment: "Solid execution! Keeping the bathroom pristine like a pro.",
@@ -268,6 +400,9 @@
     document.getElementById('afterPreview').classList.add('hidden');
     document.getElementById('verifyBtn').classList.add('hidden');
   }
+
+  // Initialize on load
+  initUser();
 </script>
 </body>
 </html>
