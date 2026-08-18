@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CrapSnap 💩📸</title>
+  <title>SnapCrap 💩📸</title>
   <style>
     :root {
       --yellow: #FFFC00;
@@ -124,7 +124,7 @@
 <div class="container">
   <!-- HEADER -->
   <div class="header">
-    <h1 class="brand">CrapSnap 💩📸</h1>
+    <h1 class="brand">SnapCrap 💩📸</h1>
     <div class="tagline">Snap It. Flush It. Don't Leave It.</div>
     <div class="streak-badge" id="streakDisplay">🔥 0 Day CrapStreak</div>
   </div>
@@ -163,15 +163,15 @@
 
   <!-- STEP 3: REWARD & INSIGHTS CARD -->
   <div class="card hidden" id="step3">
-    <h2 style="color: var(--yellow);">🎉 CrapSnap Verified!</h2>
+    <h2 style="color: var(--yellow);">🎉 SnapCrap Verified!</h2>
     <div id="rewardContent"></div>
     <button class="btn" onclick="resetApp()">Done for Now 🚀</button>
   </div>
 </div>
 
 <script>
-  let sessionCount = parseInt(localStorage.getItem('cs_count') || '0');
-  let currentStreak = parseInt(localStorage.getItem('cs_streak') || '0');
+  let sessionCount = parseInt(localStorage.getItem('sc_count') || '0');
+  let currentStreak = parseInt(localStorage.getItem('sc_streak') || '0');
   let selectedType = 4;
 
   const rewards = [
@@ -236,8 +236,8 @@
   function completeSession() {
     sessionCount++;
     currentStreak++;
-    localStorage.setItem('cs_count', sessionCount);
-    localStorage.setItem('cs_streak', currentStreak);
+    localStorage.setItem('sc_count', sessionCount);
+    localStorage.setItem('sc_streak', currentStreak);
     updateUI();
 
     const rewardData = rewards.find(r => r.session === sessionCount) || {
